@@ -1,6 +1,29 @@
 import { getNode, getNodes, cloneTemplate, forEach, on } from "./utils/dom.js";
 import { loadJson, loadJsonUrls } from "./utils/fetch.js";
 
+// Thème de l'OS si rien n'est enregistré (media query en JavaScript)
+function themeParDefaut() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+// Applique un thème sur la page ET l'enregistre
+function appliquerTheme(theme) {
+  document.body.dataset.theme = theme;
+  localStorage.setItem("theme", theme);
+}
+
+// Au démarrage : thème enregistré, sinon celui de l'OS
+const themeEnregistre = localStorage.getItem("theme");
+appliquerTheme(themeEnregistre ?? themeParDefaut());
+
+// Au clic : on passe à l'autre thème
+on("#theme-toggle", "click", () => {
+  const actuel = document.body.dataset.theme;
+  appliquerTheme(actuel === "dark" ? "light" : "dark");
+});
+
 const loader = getNode("#fetch-loader");
 let enCours = 0; // nombre de chargements en cours
 
